@@ -2,23 +2,31 @@
 
 Sidecar Training turns completed coding tasks into examples for fine-tuning a local model. You review each prompt and answer before it is saved. Related examples stay together when you split the dataset for training, validation, and testing. When you choose to train, a separate local process learns a small set of extra model weights (a LoRA adapter) without changing the original model. The skill does not read your session history or collect examples in the background.
 
-## Prime Agent
+## Use with a coding agent
 
-Clone the repository and copy the skill folder into your personal skills directory:
+Clone the repository:
 
 ```sh
 git clone https://github.com/timfewi/sidecar-training-skill.git
-mkdir -p ~/.prime/agent/skills
-cp -R sidecar-training-skill/sidecar-training ~/.prime/agent/skills/
 ```
 
-For a project-local installation, copy the folder into `.prime/agent/skills/` in that project. Run `/reload` in Prime Agent, then invoke the skill manually. After finishing a task:
+If your agent supports skills, install the entire `sidecar-training/` folder
+using its usual skill installation method. Otherwise, make the folder
+available in the agent's workspace and ask it to read and follow
+[`sidecar-training/SKILL.md`](sidecar-training/SKILL.md). Keep the bundled
+scripts and references next to that file. Dataset commands need Python 3.10+
+and an agent that can run local commands. You can also run the CLI yourself.
+
+After completing a task, ask in plain language:
 
 ```text
-/skill:sidecar-training capture test-diagnosis
+Use the sidecar-training skill to capture this task for the test-diagnosis workflow.
 ```
 
-Review the proposed prompt and answer, then reply `approve` or `skip`. For the next independent validation or test task, add “reserve this group for valid” or “reserve this group for test” to the capture request. Use `/skill:sidecar-training status test-diagnosis` to see counts and `/skill:sidecar-training export test-diagnosis v1` to write the dataset.
+Review the proposed prompt and answer, then reply `approve` or `skip`. For
+independent validation and test tasks, ask the agent to reserve their groups
+for `valid` or `test`. To inspect or export the dataset, ask “Show the
+sidecar-training status for test-diagnosis” or “Export test-diagnosis as v1.”
 
 ## Without an agent
 

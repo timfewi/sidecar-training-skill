@@ -1,13 +1,13 @@
 ---
+
 name: sidecar-training
 description: Turn approved everyday coding tasks into a private training dataset and batch-train a small local LoRA adapter. Use when asked to capture, score, or train on a completed coding task, or to fine-tune a local model alongside daily work.
-disable-model-invocation: true
 compatibility: Python 3.10+ for collection. Training recipes for Apple Silicon (MLX) or Linux (CUDA or slow CPU smoke run).
 ---
 
 # Sidecar Training
 
-Collect during normal coding; train only on request, in a separate local process. No background logging, telemetry changes, or extra model calls during coding. For a first use, suggest one narrow workflow, such as `test-diagnosis` or `small-refactors`.
+Capture and train only on explicit operator request. Train in a separate local process. No background logging, telemetry changes, or extra model calls during coding. For a first use, suggest one narrow workflow, such as `test-diagnosis` or `small-refactors`.
 
 ## Commands the operator can ask for
 
