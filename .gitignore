@@ -1,0 +1,10 @@
+.devenv/
+.direnv/
+/.env
+/secrets.enc.yaml
+/.tabula/state.json
+/.tabula/index.html
+.venv/
+result
+result-*
+__pycache__/

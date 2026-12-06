@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "name": "format",
+      "argv": ["just", "fmt-check"],
+      "requires": ["just", "python3", "rg", "nixfmt", "shfmt", "biome", "ruff"],
+      "timeout_seconds": 120,
+      "profiles": ["fast"]
+    },
+    {
+      "name": "statix",
+      "argv": ["statix", "check", "."],
+      "requires": ["statix"],
+      "timeout_seconds": 120,
+      "profiles": ["fast"]
+    },
+    {
+      "name": "deadnix",
+      "argv": ["deadnix", "--fail", "."],
+      "requires": ["deadnix"],
+      "timeout_seconds": 120,
+      "profiles": ["fast"]
+    },
+    {
+      "name": "ruff-check",
+      "argv": [
+        "ruff",
+        "check",
+        "--extend-select",
+        "BLE001,E722,F403,S110",
+        "."
+      ],
+      "requires": ["ruff"],
+      "timeout_seconds": 120,
+      "profiles": ["fast"]
+    },
+    {
+      "name": "basedpyright",
+      "argv": ["basedpyright", "--level", "error"],
+      "requires": ["basedpyright"],
+      "timeout_seconds": 120,
+      "profiles": ["fast"]
+    },
+    {
+      "name": "flake-check",
+      "argv": ["nix", "flake", "check", "--no-write-lock-file", "."],
+      "requires": ["nix"],
+      "timeout_seconds": 900,
+      "profiles": ["full"]
+    }
+  ],
+  "watch_ignore": [".devenv", ".direnv", "result", "result-*", ".venv"]
+}
