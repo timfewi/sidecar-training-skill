@@ -33,14 +33,15 @@ fmt-check:
 check *args:
     @project-check fast "$@"
 
-# Configure this recipe with the project's actual start command.
+# Show assistant commands or run a local workflow.
 start *args:
-    @printf '%s\n' 'blocked: configure just start with the actual project command.' >&2; exit 2
+    @python3 -B sidecar-training/scripts/assistant.py "$@"
 
-# Configure this recipe with the project's actual test command.
-test *args:
-    @printf '%s\n' 'blocked: configure just test with the actual project command.' >&2; exit 2
+# Discover the standard library tests.
+test:
+    @python3 -B -m unittest discover -s sidecar-training/scripts -v
 
-# Configure this recipe with the project's actual build command.
-build *args:
-    @printf '%s\n' 'blocked: configure just build with the actual project command.' >&2; exit 2
+# Build both pinned microVM images without copying the checkout.
+build:
+    @nix build --no-link --print-out-paths -f sidecar-training/vm
+    @nix build --no-link --print-out-paths -f sidecar-training/vm --arg ml true

@@ -43,8 +43,22 @@
       "profiles": ["fast"]
     },
     {
+      "name": "tests",
+      "argv": ["just", "test"],
+      "requires": ["just", "python3"],
+      "timeout_seconds": 120,
+      "profiles": ["fast"]
+    },
+    {
       "name": "flake-check",
-      "argv": ["nix", "flake", "check", "--no-write-lock-file", "."],
+      "argv": [
+        "nix",
+        "flake",
+        "check",
+        "--all-systems",
+        "--no-write-lock-file",
+        "."
+      ],
       "requires": ["nix"],
       "timeout_seconds": 900,
       "profiles": ["full"]

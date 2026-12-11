@@ -2,6 +2,32 @@
 
 Sidecar Training turns completed coding tasks into examples for fine-tuning a local model. You review each prompt and answer before it is saved. Related examples stay together when you split the dataset for training, validation, and testing. When you choose to train, a separate local process learns a small set of extra model weights (a LoRA adapter) without changing the original model. The skill does not read your session history or collect examples in the background.
 
+## Local Python assistant in a microVM
+
+Use the full checkout on x86-64 Linux with KVM, Nix (flakes enabled) and
+devenv. The first build and model download need network access. From the root:
+
+```sh
+devenv shell
+umask 077
+export ROOT="$HOME/.local/share/sidecar-training"
+export MODEL="$ROOT/models/qwen3.5-0.8b"
+just build
+python3 -B sidecar-training/scripts/download_model.py "$MODEL"
+echo '{"prompt":"Return only Python source for square(x: int) -> int."}' | just start shadow --model "$MODEL"
+```
+
+For offline model installation, download the archive and `SHA256SUMS` from
+the [Qwen3.5-0.8B release](https://github.com/timfewi/sidecar-training-skill/releases/tag/qwen3.5-0.8b-2fc0636).
+Run `sha256sum -c SHA256SUMS` in the download directory. Extract the verified
+archive into an empty `$MODEL` before running the installer above. It checks
+existing files against the repository's [model hashes](sidecar-training/vm/model.sha256).
+
+[Run the Python bugfix workflow](sidecar-training/references/microvm.md)
+to compare a shadow suggestion with an accepted solution, train an adapter
+and score held-out tasks. The model has no tools. Only reviewed code runs in
+a separate disposable VM. The host manages review, SQLite and snapshots.
+
 ## Use with a coding agent
 
 Clone the repository:
@@ -50,7 +76,11 @@ SQLite, exports and (by default in the recipe) adapters live under `~/.local/sha
 ## Development
 
 Run `devenv shell` to enter the pinned Linux toolchain. Run `just hooks` once per clone and `just check` before committing.
+`just test` discovers the workflow tests. Use `SIDECAR_VM_TEST=1 just test`
+to include real KVM checks. `just start --help` lists assistant commands.
 
 ## License
 
-[MIT](LICENSE)
+The project code uses the [MIT license](LICENSE). The release bundles the
+unmodified files needed for text generation from [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17)
+under [Apache 2.0](https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/2fc06364715b967f1860aea9cf38778875588b17/LICENSE).

@@ -7,6 +7,7 @@ import re
 import sqlite3
 import sys
 import tempfile
+from collections import Counter
 from contextlib import closing
 from pathlib import Path
 
@@ -55,6 +56,12 @@ def open_store(store):
                 UNIQUE (workflow, fingerprint)
             )
         """)
+        db.execute("""
+            CREATE TABLE IF NOT EXISTS reviews (
+                example_id INTEGER PRIMARY KEY REFERENCES examples(id),
+                details TEXT NOT NULL
+            )
+        """)
     return db
 
 
@@ -90,7 +97,7 @@ def read_example(source):
     return example
 
 
-def accept(db, workflow, example):
+def accept(db, workflow, example, review=None):
     workflow_group = (workflow, example["group"])
     prompt = example["prompt"]
     fingerprint = hashlib.sha256(" ".join(prompt.split()).encode()).hexdigest()
@@ -123,6 +130,10 @@ def accept(db, workflow, example):
                 example["answer"],
             ),
         )
+        if review is not None:
+            db.execute(
+                "INSERT INTO reviews VALUES (?, ?)", (row.lastrowid, json.dumps(review))
+            )
     return {
         "id": row.lastrowid,
         "workflow": workflow,
@@ -138,16 +149,41 @@ def status(db, workflow):
         (workflow,),
     ):
         counts[split][score] = count
-    return {"workflow": workflow, "counts": counts}
+    failures = Counter()
+    solved = accepted_local = reviewed = 0
+    for details, answer in db.execute(
+        "SELECT details, answer FROM examples JOIN reviews ON example_id=id WHERE workflow=? AND split='train'",
+        (workflow,),
+    ):
+        review = json.loads(details)
+        report = review["report"]
+        reviewed += 1
+        if report["shadow"]["solved"]:
+            solved += 1
+            accepted_local += int(answer == review["prediction"])
+        else:
+            failures[report["failure"]] += 1
+    return {
+        "workflow": workflow,
+        "counts": counts,
+        "training_reviews": {
+            "total": reviewed,
+            "shadow_passed": solved,
+            "accepted_unchanged": accepted_local,
+            "failures": failures,
+        },
+    }
 
 
 def export(db, store, workflow, version):
     examples = {split: [] for split in SPLITS}
+    benchmark = []
+    preferences = []
     rows = db.execute(
-        "SELECT id, split, prompt, answer FROM examples WHERE workflow = ? ORDER BY id",
+        "SELECT id,split,task_group,prompt,answer,details FROM examples LEFT JOIN reviews ON example_id=id WHERE workflow=? ORDER BY id",
         (workflow,),
     )
-    for example_id, split, prompt, answer in rows:
+    for example_id, split, group, prompt, answer, details in rows:
         examples[split].append(
             (
                 example_id,
@@ -159,6 +195,27 @@ def export(db, store, workflow, version):
                 },
             )
         )
+        if details is None:
+            continue
+        review = json.loads(details)
+        if split == "test":
+            benchmark.append(
+                {
+                    "id": example_id,
+                    "group": group,
+                    "prompt": prompt,
+                    "tests": review["tests"],
+                }
+            )
+        elif split == "train" and "correction" in review:
+            preferences.append(
+                {
+                    "prompt": prompt,
+                    "chosen": answer,
+                    "rejected": review["initial"],
+                    "correction": review["correction"],
+                }
+            )
     missing = [split for split, records in examples.items() if not records]
     if missing:
         raise ValueError(
@@ -184,6 +241,11 @@ def export(db, store, workflow, version):
             with (staging / f"{split}.jsonl").open("w", encoding="utf-8") as handle:
                 for _, record in records:
                     print(json.dumps(record, ensure_ascii=False), file=handle)
+        for name, items in [("benchmark", benchmark), ("preferences", preferences)]:
+            if items:
+                with (staging / f"{name}.jsonl").open("w", encoding="utf-8") as handle:
+                    for item in items:
+                        print(json.dumps(item), file=handle)
         (staging / "manifest.json").write_text(
             json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
         )

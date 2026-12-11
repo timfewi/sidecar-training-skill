@@ -2,7 +2,7 @@
 
 Sidecar Training collects approved examples from completed coding tasks, groups
 related examples into one dataset split, and exports snapshots for local LoRA
-training.
+training. The optional KVM workflow runs local shadow inference, scores approved Python solutions in disposable guests and benchmarks frozen test groups.
 
 ## Source entrypoints
 
@@ -10,7 +10,14 @@ training.
 - [Agent workflow](../sidecar-training/SKILL.md)
 - [Dataset collection and export](../sidecar-training/scripts/dataset.py)
 - [Local training guide](../sidecar-training/references/training.md)
-- [Linux trainer](../sidecar-training/scripts/train_local.py)
+- [MicroVM walkthrough](../sidecar-training/references/microvm.md)
+- [Shadow, review and benchmark](../sidecar-training/scripts/assistant.py)
+- [Pinned model installer](../sidecar-training/scripts/download_model.py) and [digests](../sidecar-training/vm/model.sha256)
+- [VM images](../sidecar-training/vm/default.nix) and [launcher](../sidecar-training/scripts/microvm.py)
+- [Python quality checks](../sidecar-training/vm/check.py)
+- [VM trainer](../sidecar-training/scripts/train_vm.py) and [model worker](../sidecar-training/vm/worker.py)
+- [Workflow and KVM tests](../sidecar-training/scripts/test_assistant.py)
+- [Linux host trainer](../sidecar-training/scripts/train_local.py)
 - [Development toolchain](../devenv.nix)
 - [Project checks](../.project-checks.json)
 

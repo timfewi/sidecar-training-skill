@@ -2,6 +2,11 @@
 
 Export your workflow first. Three examples (one per split) can test the pipeline, not the model. For a useful comparison use real, independent held-out task groups. Train in a separate terminal when you can spare the compute; stop the job if it makes normal work slower. No schedules, uploads or deployment are set up here.
 
+## Linux microVM
+
+For Qwen3.5 use the [pinned CPU training and benchmark recipe](microvm.md).
+The separate host recipes below retain the previous Qwen2.5 workflow.
+
 ## One-time setup
 
 From the `sidecar-training` directory, set local paths. Replace the dataset path with the `path` returned by `export`, and use a new adapter path for each run. These examples use [Qwen2.5-Coder-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct) to keep the first run small. Record the model revision, snapshot, trainer versions and settings before comparing runs.
