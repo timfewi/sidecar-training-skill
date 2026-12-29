@@ -23,6 +23,6 @@ test and build recipes to real commands and verify test discovery.
 
 For dependency upgrades, verify the supported stable or LTS release and keep
 exact pins and lockfiles together. Keep formatter ownership in
-`.project-format.py`, with project-specific tools for unsupported file types.
+`.githooks/checks/format.py`, with project-specific tools for unsupported file types.
 
 Use Ruff for Python formatting and lint. Configure the test recipe with the project’s test command.

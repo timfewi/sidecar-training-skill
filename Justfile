@@ -1,4 +1,4 @@
-set shell := ["bash", ".just-shell"]
+set shell := ["bash", ".githooks/just-shell"]
 set positional-arguments
 
 # Show available recipes.
@@ -11,27 +11,27 @@ tabula-view:
 
 # Install Git hooks after reviewing existing configuration.
 hooks:
-    @python3 .husky-setup.py
+    @python3 .githooks/setup.py
 
-# Run declared fast checks; accepts project-check options such as --json.
+# Run declared fast checks; accepts checkflow options such as --json.
 lint *args:
-    @project-check fast "$@"
+    @checkflow fast "$@"
 
-# Run the declared full gate; accepts project-check options such as --json.
+# Run the declared full gate; accepts checkflow options such as --json.
 verify *args:
-    @project-check full "$@"
+    @checkflow full "$@"
 
 # Format supported repository files using pinned tools.
 fmt:
-    @python3 .project-format.py write python
+    @python3 .githooks/checks/format.py write python
 
 # Check formatting without changing files.
 fmt-check:
-    @python3 .project-format.py check python
+    @python3 .githooks/checks/format.py check python
 
 # Alias for the declared fast gate.
 check *args:
-    @project-check fast "$@"
+    @checkflow fast "$@"
 
 # Show assistant commands or run a local workflow.
 start *args:

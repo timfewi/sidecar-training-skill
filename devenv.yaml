@@ -8,8 +8,8 @@ inputs:
     url: github:cachix/devenv/v2.4.0?dir=src/modules
   nixpkgs:
     url: github:NixOS/nixpkgs/d5cc6833999746cffdfe0598f7bc801a57b887a9
-  project-check:
-    url: github:timfewi/project-check/main
+  checkflow:
+    url: github:timfewi/checkflow/main
     inputs:
       nixpkgs:
         follows: nixpkgs

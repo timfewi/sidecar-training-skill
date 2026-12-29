@@ -19,7 +19,7 @@ training. The optional KVM workflow runs local shadow inference, scores approved
 - [Workflow and KVM tests](../sidecar-training/scripts/test_assistant.py)
 - [Linux host trainer](../sidecar-training/scripts/train_local.py)
 - [Development toolchain](../devenv.nix)
-- [Project checks](../.project-checks.json)
+- [Project checks](../.githooks/checks/config.json)
 
 ## Local table
 
